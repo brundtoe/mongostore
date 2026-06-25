@@ -2,7 +2,6 @@ const mongoCon = require('../../dbs')
 const createError = require('http-errors')
 const { getNextId } = require('../../lib/getNextId')
 const { isOlineValid, buildOline } = require('../../lib/orderlines')
-const { DateTime } = require('luxon')
 
 const ordersCollection = 'bookorders'
 
@@ -15,7 +14,10 @@ module.exports = {
         return {
           id: order.id,
           orderdate: order.orderdate,
-          //shipdate: order.shipdate,
+          invoice: order.invoice,
+          invoicedate: order.invoicedate,
+          shipby: order.shipby,
+          paymethod: order.paymethod,
         }
       })
       res.status(200)
@@ -30,6 +32,7 @@ module.exports = {
     try {
       let db = await mongoCon.getConnection()
       const bookorder = await db.collection(ordersCollection).findOne({ id: order_id })
+
       res.status(200).json({ data: bookorder })
     } catch (err) {
       next(createError(400, err.message))
@@ -44,7 +47,7 @@ module.exports = {
       const order_id = await getNextId('bookorder_id')
       const db = await mongoCon.getConnection()
       req.body.id = order_id.next_value
-      req.body.created_at = DateTime.fromFormat(process.env.CREATED_AT,'yyyy-MM-dd HH:mm:ss') || DateTime.now().setZone('Europe/Copenhagen')
+      req.body.created_at = new Date(process.env.CREATED_AT)
       req.body.updated_at = ''
       const result = await db.collection(ordersCollection).insertOne(req.body)
       const order = await db.collection(ordersCollection).findOne({id : req.body.id})
@@ -74,8 +77,8 @@ module.exports = {
             invoice: req.body.invoice || null,
             paymethod: req.body.paymethod || null,
             shipby: req.body.shipby || null,
-            created_at: DateTime.fromFormat(req.body.created_at,'yyyy-MM-dd HH:mm:ss').toJSDate(),
-            updated_at: DateTime.now().setZone('Europe/Copenhagen')
+            created_at: new Date(process.env.CREATED_AT),
+            updated_at: new Date(Temporal.Now.instant().epochMilliseconds)
           }
         },
         {returnDocument: 'after'})

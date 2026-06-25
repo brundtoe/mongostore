@@ -2,6 +2,7 @@
   <configuration default="false" name="Docker All Tests" type="JavaScriptTestRunnerJest">
     <config-file value="$PROJECT_DIR$/web/jest.config.js" />
     <node-interpreter value="docker-compose://[$PROJECT_DIR$/docker-compose.yml]:backend/node" />
+    <node-options value="--harmony-temporal" />
     <jest-package value="$PROJECT_DIR$/web/node_modules/jest" />
     <working-dir value="$PROJECT_DIR$/web" />
     <jest-options value=" --runInBand --forceExit" />

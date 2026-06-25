@@ -10,7 +10,7 @@ describe('Test authors model spy callThrough', () => {
     'firstname': 'Alex',
     'lastname': 'Stockton',
     'mail': 'Stockton@mail.com',
-    'created_at': process.env.CREATED_AT,
+    'created_at': Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK'),
   }
 
   const katrine = {
@@ -20,7 +20,7 @@ describe('Test authors model spy callThrough', () => {
   }
 
   it('Should find known author', async () => {
-    const author = Object.assign({}, alex)
+    const author = Object.assign({}, alex, )
     const actual = await authorsRepository.findById(author.id)
     expect(actual.data).toMatchObject(author)
   })

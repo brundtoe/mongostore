@@ -17,7 +17,7 @@ async function hasOrderlines(book_id){
   try {
     const db = await mongoCon.getConnection()
     const orderline = await db.collection(orderlinesCollection).findOne({book_id:book_id})
-    return orderline;
+    return orderline !== null;
   } catch (err) {
     throw createdError(400,err)
   }

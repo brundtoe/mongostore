@@ -3,7 +3,17 @@ const { getNextId } = require('../lib/getNextId')
 const findes = require('../lib/authorExists')
 const msg = require('../lib/messages')
 const authorsCollection = 'authors'
-const { DateTime } = require('luxon')
+
+function formatAuthor (item) {
+  const author = { ...item }
+  author.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK')
+  if (item.updated_at) {
+    author.updated_at = item.updated_at.toTemporalInstant().toLocaleString('da-DK')
+  } else {
+    author.updated_at = ''
+  }
+  return author
+}
 
 module.exports = {
   async findAll () {
@@ -28,16 +38,23 @@ module.exports = {
         created_at: 1,
         updated_at: 1,
         'bookswritten.title': 1,
-        'bookswritten.published': 1
       }
 
-      let col = db.collection(authorsCollection)
-      let cursor = await col.aggregate([
+      const col = db.collection(authorsCollection)
+      const cursor = await col.aggregate([
         { '$match': query },
         { '$lookup': join },
         { '$project': fields }
       ]).toArray()
-      return cursor ? { 'data': cursor } : msg.collection_not_found('Authors')
+
+      const authors = []
+
+      for (const author of cursor) {
+        author.bookswritten = author.bookswritten.length > 0
+        const formatedAuthor = { ...formatAuthor(author) }
+        authors.push(formatedAuthor)
+      }
+      return cursor ? { 'data': authors } : msg.collection_not_found('Authors')
     } catch (err) {
       return msg.action_failed(err.message)
     }
@@ -48,18 +65,13 @@ module.exports = {
       let db = await mongoCon.getConnection()
       const author = await db.collection(authorsCollection).findOne({ id: author_id })
       if (author) {
-        author.created_at = DateTime.fromJSDate(author.created_at)
-          .setZone('Europe/Copenhagen')
-          .toFormat('yyyy-MM-dd HH:mm:ss')
-        if (author.updated_at) {
-          author.updated_at = DateTime.fromJSDate(author.updated_at)
-            .setZone('Europe/Copenhagen')
-            .toFormat('yyyy-MM-dd HH:mm:ss')
-        } else {
-          author.updated_at = ''
-        }
+        const hasBooksWritten = await findes.hasBooksWritten(author_id)
+        author.bookswritten = hasBooksWritten !== null
+        const formatedAuthor = formatAuthor(author)
+        return { data: formatedAuthor }
+      } else {
+        return msg.record_not_found(author_id, 'Author')
       }
-      return author ? { data: author } : msg.record_not_found(author_id, 'Author')
     } catch (err) {
       return msg.action_failed(err.message)
     }
@@ -78,13 +90,17 @@ module.exports = {
       return msg.action_failed(err.message)
     }
   },
-  async updateById (author) {
-    let db = await mongoCon.getConnection()
+  async updateById (item) {
+    const author = { ...item }
+
     try {
+      let db = await mongoCon.getConnection()
       const authorOld = await findes.authorExists(author.id)
       if (!authorOld) return msg.record_not_found(author.id, 'Author')
+
       author.created_at = authorOld.created_at
-      author.updated_at = DateTime.now().setZone('Europe/Copenhagen')
+      author.updated_at = new Date(Temporal.Now.instant().epochMilliseconds)
+
       const result = await db.collection(authorsCollection).findOneAndReplace({ id: author.id }, author, { returnDocument: 'after' })
       return result ? msg.record_updated(author.id, 'author') : msg.record_not_found(author.id, 'Author')
     } catch (err) {
@@ -93,8 +109,7 @@ module.exports = {
   },
 
   async save (author) {
-    const createdAt = DateTime.fromFormat(process.env.CREATED_AT,'yyyy-MM-dd HH:mm:ss') || DateTime.now().setZone('Europe/Copenhagen')
-    author.updated_at = createdAt
+    author.created_at = new Date(process.env.CREATED_AT)
     try {
       const author_id = await getNextId('author_id')
       let db = await mongoCon.getConnection()

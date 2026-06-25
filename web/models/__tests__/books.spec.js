@@ -6,7 +6,11 @@ const booksRepository = require('../books')
 
 describe('Test books model spy callThrough', () => {
 
-  const wordBasic = {
+  let wordBasic
+  let rust
+
+  beforeEach( () => {
+  wordBasic = {
     'id': 6,
     'author_id': 7,
     'title': 'Beginning WordBasic Programming',
@@ -17,7 +21,7 @@ describe('Test books model spy callThrough', () => {
     'created_at': process.env.CREATED_AT,
   }
 
-  const rust = {
+  rust = {
     'author_id': 3,
     'title': 'Professional Rust',
     'published': '2021-04-01',
@@ -25,9 +29,11 @@ describe('Test books model spy callThrough', () => {
     'isbn': '1861004885',
     'onhand': 45
   }
+  })
 
   it('Should find a known book', async () => {
     const book = Object.assign({}, wordBasic)
+    book.created_at = Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK')
     const actual = await booksRepository.findById(book.id)
     const bookFound = Object.assign({}, actual.data)
     expect(bookFound).toMatchObject(book)
@@ -35,6 +41,7 @@ describe('Test books model spy callThrough', () => {
 
   it('Should spyOn and find a known book', async () => {
     const book = Object.assign({}, wordBasic)
+    book.created_at = Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK')
     jest.spyOn(mongoCon,'getConnection')
     const actual = await booksRepository.findById(book.id)
     const bookFound = Object.assign({}, actual.data)
@@ -126,7 +133,8 @@ describe('Test books model spy callThrough', () => {
 
   it('Should fail to update a book with unknown author', async () => {
     const unknown = 9999
-    const book = Object.assign({}, wordBasic, { author_id: unknown, created_at: process.env.CREATED_AT })
+    const createdAt = Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK')
+    const book = Object.assign({}, wordBasic, { author_id: unknown, created_at: createdAt})
     const expected = msg.record_not_found(unknown, 'Author')
     jest.spyOn(mongoCon,'getConnection')
     jest.spyOn(findesAuthor,'authorExists')

@@ -4,7 +4,6 @@ const orderData = require('./order.json')
 const newOrder = require('./newOrder.json')
 const ObjectId = require('mongodb').ObjectId
 const ordersCollection = 'bookorders'
-const { DateTime } = require('luxon')
 
 describe('Order controller', () => {
 
@@ -80,7 +79,7 @@ describe('Order controller', () => {
         invoice: 3,
         paymethod: 'Visa',
         shipby: 'DHL',
-        created_at: process.env.CREATED_AT,
+        created_at: process.env.CREATED_AT
       }
     }
 
@@ -108,7 +107,7 @@ describe('Order controller', () => {
     expect(res.status.mock.calls[0][0]).toBe(201)
     const actual = res.json.mock.calls[0][0].data
     expect(actual.acknowledged).toBeTrue()
-    newOrder.created_at = DateTime.fromFormat(process.env.CREATED_AT,'yyyy-MM-dd HH:mm:ss').toJSDate()
+    newOrder.created_at = Temporal.PlainDate.from(process.env.CREATED_AT)
     expect(actual.order).toMatchObject(newOrder)
     try {
       let db = await mongoCon.getConnection()
@@ -127,7 +126,7 @@ describe('Order controller', () => {
     await orderController.save(req, res, next)
     const actualNew = res.json.mock.calls[0][0].data
     expect(actualNew.acknowledged).toBeTrue()
-    newOrder.created_at = DateTime.fromFormat(process.env.CREATED_AT,'yyyy-MM-dd HH:mm:ss').toJSDate()
+    newOrder.created_at = Temporal.PlainDate.from(process.env.CREATED_AT)
     expect(actualNew.order).toMatchObject(newOrder)
     jest.clearAllMocks()
     const reqDelete = {

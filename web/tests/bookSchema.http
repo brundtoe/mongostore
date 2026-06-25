@@ -21,7 +21,7 @@ Content-Type: application/json
   "bookprice": 15.49,
   "isbn": "1861003254",
   "onhand": 5,
-  "created_at": "2025-07-29 16: 00:00"
+  "created_at": "2025-07-29T16:00:00"
 }
 
 > {%

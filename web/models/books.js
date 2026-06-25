@@ -3,9 +3,20 @@ const { getNextId } = require('../lib/getNextId')
 const findesAuthor = require('../lib/authorExists')
 const findesBook = require('../lib/bookExists')
 const msg = require('../lib/messages')
-const toDatoString = require('../lib/dato')
 const booksCollection = 'books'
-const { DateTime } = require('luxon')
+
+function formatBook(item) {
+  // uden denne spread copy fejler det efterfølgende
+  const book = {...item}
+  book.published = item.published.toTemporalInstant().toZonedDateTimeISO('Europe/Copenhagen').toPlainDate().toString()
+  book.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK')
+  if (item.updated_at) {
+    book.updated_at = item.updated_at.toTemporalInstant().toLocaleString('da-DK')
+  } else {
+    book.updated_at = ''
+  }
+  return book
+}
 
 module.exports = {
   async findAll () {
@@ -42,7 +53,15 @@ module.exports = {
         { '$project': fields }
       ]).toArray()
 
-      return cursor ? { 'data': cursor } : msg.collection_not_found('Books')
+      const books = []
+      for (const book of cursor) {
+        book.hasOrderlines = await findesBook.hasOrderlines(book
+          .id)
+        const formatedBook = { ...formatBook(book) }
+        books.push(formatedBook)
+      }
+      return books ? { 'data': books } : msg.collection_not_found('Books')
+
     } catch (err) {
       return msg.action_failed(err.message)
     }
@@ -83,21 +102,14 @@ module.exports = {
       ]).toArray()
 
       if (book) {
-        book[0].created_at = DateTime.fromJSDate(book[0].created_at)
-          .setZone('Europe/Copenhagen')
-          .toFormat('yyyy-MM-dd HH:mm:ss')
-        if (book[0].updated_at) {
-          book[0].updated_at = DateTime.fromJSDate(book[0].updated_at)
-            .setZone('Europe/Copenhagen')
-            .toFormat('yyyy-MM-dd HH:mm:ss')
-        } else {
-          book[0].updated_at = ''
-        }
+        book[0].hasOrderlines = await findesBook.hasOrderlines(book_id)
+        const formattedBook = { ...formatBook(book[0]) }
+        return { data: formattedBook }
       }
-
-      if (book.length) book[0].published = toDatoString(book[0].published)
-
-      return book[0] ? { data: book[0] } : msg.record_not_found(book_id, 'Book')
+      else
+        {
+          return msg.record_not_found(book_id, 'Book')
+        }
     } catch (err) {
       return msg.action_failed(err.message)
     }
@@ -115,15 +127,17 @@ module.exports = {
       return msg.action_failed(err.message)
     }
   },
-  async updateById (book) {
+  async updateById (item) {
+    const book = {...item}
     const book_id = parseInt(book.id)
-    book.published = new Date(book.published)
-    book.updated_at = DateTime.now().setZone('Europe/Copenhagen')
 
     try {
       const bookOld = await findesBook.bookExists(book_id)
       if(!bookOld) return msg.record_not_found(book_id, 'Book')
+
       book.created_at = bookOld.created_at
+      book.published = new Date(Temporal.PlainDate.from(item.published).toZonedDateTime('Europe/Copenhagen').epochMilliseconds)
+        book.updated_at = new Date(Temporal.Now.instant().epochMilliseconds)
 
       const author = await findesAuthor.authorExists(parseInt(book.author_id))
       if (!author) return msg.record_not_found(book.author_id, 'Author')
@@ -136,10 +150,10 @@ module.exports = {
       return msg.action_failed(err.message)
     }
   },
-  async save (book) {
-    const createdAt = DateTime.fromFormat(process.env.CREATED_AT,'yyyy-MM-dd HH:mm:ss') || DateTime.now().setZone('Europe/Copenhagen')
-    book.created_at = createdAt
-    book.published = new Date(book.published)
+  async save (item) {
+    const book = {...item}
+    book.created_at = new Date(process.env.CREATED_AT)
+    book.published = new Date(item.published)
     try {
       const author = await findesAuthor.authorExists(parseInt(book.author_id))
       if (!author) return msg.record_not_found(book.author_id, 'Author')

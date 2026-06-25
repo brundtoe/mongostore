@@ -1,5 +1,9 @@
 # Changelog
 
+## 25. juni 2026
+
+- Refaktoreret udskiftet luxon med Temporal API
+
 ## 13. juni 2026
 
 Ændret validering af required fields. Validering skal altid validerere alle felter i stedet for at standse efter første fejl

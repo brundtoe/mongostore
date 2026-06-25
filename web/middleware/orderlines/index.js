@@ -3,7 +3,6 @@ const createError = require('http-errors')
 const ordersCollection = 'bookorders'
 const booksCollection = 'books'
 const {bookExists} = require('../../lib/bookExists')
-const { DateTime } = require('luxon')
 
 module.exports = {
   save: async (req,res,next) => {
@@ -23,7 +22,7 @@ module.exports = {
 
       const order = await db.collection(ordersCollection).findOneAndUpdate({id: parseInt(order_id)},{
        $push: { lines: orderline },
-        $set: {updated_at: DateTime.now().setZone('Europe/Copenhagen')}}, {returnDocument: 'after'}
+        $set: {updated_at: new Date(Temporal.Now.instant().epochMilliseconds)}}, {returnDocument: 'after'}
       )
       res.status(201).json({ data: order })
     } catch (err) {
@@ -40,7 +39,7 @@ module.exports = {
       const order = await db.collection(ordersCollection).findOneAndUpdate({id: parseInt(order_id), "lines.book_id": parseInt(book_id)},
         { $set: {
           "lines.$.numbooks": parseInt(numbooks),
-          updated_at: DateTime.now().setZone('Europe/Copenhagen')
+          updated_at: new Date(Temporal.Now.instant().epochMilliseconds)
         }
         },
         { returnDocument: 'after'} )
@@ -59,7 +58,7 @@ module.exports = {
       const result = await db.collection(ordersCollection).findOneAndUpdate({id: order_id},
       {
         $pull: {"lines": {"book_id": book_id}},
-        $set: {updated_at: DateTime.now().setZone('Europe/Copenhagen')}
+        $set: {updated_at: new Date(Temporal.Now.instant().epochMilliseconds)}
       }, { returnDocument: 'after'})
       res.status(200).json({ data: result })
     } catch (err) {

@@ -15,8 +15,8 @@ async function userExists(user_id){
 async function userHasOrders(user_id){
   try {
     const db = await mongoCon.getConnection()
-    const order = await db.collection(ordersCollection).findOne({id:user_id})
-    return order ;
+    const order = await db.collection(ordersCollection).findOne({user_id:user_id})
+    return order !== null;
   } catch (err) {
     throw createdError(400,err)
   }

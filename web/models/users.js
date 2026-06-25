@@ -3,7 +3,17 @@ const { getNextId } = require('../lib/getNextId')
 const usersCollection = 'users'
 const findesUser = require('../lib/userExists')
 const msg = require('../lib/messages')
-const { DateTime } = require('luxon')
+
+function formatUser(item) {
+  const user = {...item}
+  user.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK')
+  if (user.updated_at) {
+    user.updated_at = item.updated_at.toTemporalInstant().toLocaleString('da-DK')
+  } else {
+    user.updated_at = ''
+  }
+  return user
+}
 
 module.exports = {
   async findAll () {
@@ -25,9 +35,17 @@ module.exports = {
       const options = {
         sort: { id: -1 }
       }
-      let col = db.collection(usersCollection)
-      let cursor = await col.find(query, options).project(fields).toArray()
-      return cursor ? { 'data': cursor } : msg.collection_not_found('Authors')
+      const col = db.collection(usersCollection)
+      const cursor = await col.find(query, options).project(fields).toArray()
+
+      const users = []
+
+      for (const user of cursor) {
+        user.hasOrders = await findesUser.userHasOrders(user.id)
+        const formatedUser = formatUser(user)
+        users.push(formatedUser)
+      }
+      return cursor ? { data: users } : msg.collection_not_found('Authors')
     } catch (err) {
       return msg.action_failed(err.message)
     }
@@ -40,19 +58,11 @@ module.exports = {
       const user = await db.collection(usersCollection).findOne({ id: user_id })
 
       if (user) {
-        user.created_at = DateTime.fromJSDate(user.created_at)
-          .setZone('Europe/Copenhagen')
-          .toFormat('yyyy-MM-dd HH:mm:ss')
-        if (user.updated_at) {
-          user.updated_at = DateTime.fromJSDate(user.updated_at)
-            .setZone('Europe/Copenhagen')
-            .toFormat('yyyy-MM-dd HH:mm:ss')
-        } else {
-          user.updated_at = ''
-        }
+        user.hasOrders = await findesUser.userHasOrders(user_id)
+        const formatedUser = formatUser(user)
+        return { data: formatedUser }
       }
-
-      return user ? { data: user } : msg.record_not_found(user_id, 'Customer')
+      return  msg.record_not_found(user_id, 'Customer')
 
     } catch (err) {
       return msg.action_failed(err.message)
@@ -72,13 +82,14 @@ module.exports = {
     }
   },
   async updateById (user) {
-    user.updated_at = DateTime.now().setZone('Europe/Copenhagen')
+    user.updated_at = new Date(Temporal.Now.instant().epochMilliseconds)
 
     try {
       const userOld = await findesUser.userExists(user.id)
       if (!userOld) return msg.record_not_found(user.id, 'Customer')
-      user.created_at = userOld.created_at
 
+      user.created_at = userOld.created_at
+      user.updated_at = new Date(Temporal.Now.instant().epochMilliseconds)
       const db = await mongoCon.getConnection()
       const result = await db.collection(usersCollection).findOneAndReplace({ id: user.id }, user
         , { returnDocument: 'after' })
@@ -89,8 +100,7 @@ module.exports = {
   },
 
   async save (user) {
-    const createdAt = DateTime.fromFormat(process.env.CREATED_AT,'yyyy-MM-dd HH:mm:ss') || DateTime.now().setZone('Europe/Copenhagen')
-    user.created_at = createdAt
+    user.created_at = new Date(process.env.CREATED_AT)
     try {
       const user_id = await getNextId('user_id')
       const db = await mongoCon.getConnection()

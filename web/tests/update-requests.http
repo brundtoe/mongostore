@@ -9,8 +9,7 @@ Content-Type: application/json
   "state": "California",
   "country": "USA",
   "mail": "forsyth@anymail.com",
-  "created_at": "2025-07-29 16:00:00",
-  "updated_at": "2025-09-30 18:09:15"
+  "created_at": "2025-07-29T16:00:00"
 }
 
 ### Update author 4
@@ -22,8 +21,7 @@ Content-Type: application/json
   "firstname": "Alex",
   "lastname": "Stockton",
   "mail": "Stockton@mail.com",
-  "created_at": "2025-07-29 16:00:00",
-  "updated_at": ""
+  "created_at": "2025-07-29T16:00:00",
 }
 
 ### Update book 7
@@ -38,8 +36,7 @@ Content-Type: application/json
   "bookprice": 22.99,
   "isbn": "1861000685",
   "onhand": 58,
-  "created_at": "2025-07-29 16:00:00",
-  "updated_at": "",
+  "created_at": "2025-07-29T16:00:00",
   "firstname": "Alexandra",
   "lastname": "Homer"
 }
