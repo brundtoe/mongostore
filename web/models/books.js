@@ -5,9 +5,9 @@ const findesBook = require('../lib/bookExists')
 const msg = require('../lib/messages')
 const booksCollection = 'books'
 
-function formatBook(item) {
+function formatBook (item) {
   // uden denne spread copy fejler det efterfølgende
-  const book = {...item}
+  const book = { ...item }
   book.published = item.published.toTemporalInstant().toZonedDateTimeISO('Europe/Copenhagen').toPlainDate().toString()
   book.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK')
   if (item.updated_at) {
@@ -70,7 +70,7 @@ module.exports = {
   async findById (book_id) {
     try {
       let db = await mongoCon.getConnection()
-      const query = {id: book_id}
+      const query = { id: book_id }
       const fields = {
         _id: 1,
         id: 1,
@@ -105,11 +105,9 @@ module.exports = {
         book[0].hasOrderlines = await findesBook.hasOrderlines(book_id)
         const formattedBook = { ...formatBook(book[0]) }
         return { data: formattedBook }
+      } else {
+        return msg.record_not_found(book_id, 'Book')
       }
-      else
-        {
-          return msg.record_not_found(book_id, 'Book')
-        }
     } catch (err) {
       return msg.action_failed(err.message)
     }
@@ -128,16 +126,17 @@ module.exports = {
     }
   },
   async updateById (item) {
-    const book = {...item}
+    const book = { ...item }
     const book_id = parseInt(book.id)
 
     try {
       const bookOld = await findesBook.bookExists(book_id)
-      if(!bookOld) return msg.record_not_found(book_id, 'Book')
+      if (!bookOld) return msg.record_not_found(book_id, 'Book')
 
       book.created_at = bookOld.created_at
       book.published = new Date(Temporal.PlainDate.from(item.published).toZonedDateTime('Europe/Copenhagen').epochMilliseconds)
-        book.updated_at = new Date(Temporal.Now.instant().epochMilliseconds)
+      const milli = Temporal.Now.instant().epochMilliseconds
+      book.updated_at = new Date(Temporal.Now.instant().epochMilliseconds)
 
       const author = await findesAuthor.authorExists(parseInt(book.author_id))
       if (!author) return msg.record_not_found(book.author_id, 'Author')
@@ -151,7 +150,7 @@ module.exports = {
     }
   },
   async save (item) {
-    const book = {...item}
+    const book = { ...item }
     book.created_at = new Date(process.env.CREATED_AT)
     book.published = new Date(item.published)
     try {
