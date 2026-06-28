@@ -50,7 +50,7 @@ module.exports = {
       const authors = []
 
       for (const author of cursor) {
-        author.bookswritten = author.bookswritten.length > 0
+        author.hasBooks = author.bookswritten.length > 0
         const formatedAuthor = { ...formatAuthor(author) }
         authors.push(formatedAuthor)
       }
@@ -66,7 +66,7 @@ module.exports = {
       const author = await db.collection(authorsCollection).findOne({ id: author_id })
       if (author) {
         const hasBooksWritten = await findes.hasBooksWritten(author_id)
-        author.bookswritten = hasBooksWritten !== null
+        author.hasBooks = hasBooksWritten
         const formatedAuthor = formatAuthor(author)
         return { data: formatedAuthor }
       } else {
