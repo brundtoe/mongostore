@@ -1,5 +1,10 @@
 # Changelog
 
+## 30. juni 2026
+
+- Nyt modul lib/dateTimeDaDk til formatering med locale string og foranstillede nuller.
+- models og tests er tilrettet det nye modul
+
 ## 25. juni 2026
 
 - Refaktoreret udskiftet luxon med Temporal API

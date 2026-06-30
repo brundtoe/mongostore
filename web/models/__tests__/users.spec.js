@@ -11,7 +11,7 @@ describe('Test customers model spy callThrough', () => {
     'state': 'California',
     'country': 'USA',
     'mail': 'coppel@anymail.com',
-    'created_at': "29.7.2025, 16.00.00",
+    'created_at': "29.07.2025, 16.00.00",
   }
 
   const jensAndersen = {

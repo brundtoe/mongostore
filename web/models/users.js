@@ -3,15 +3,13 @@ const { getNextId } = require('../lib/getNextId')
 const usersCollection = 'users'
 const findesUser = require('../lib/userExists')
 const msg = require('../lib/messages')
+const {dateTimeFormatDaDk} = require('../lib/dateTimeDaDk')
 
 function formatUser(item) {
   const user = {...item}
-  user.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK')
-  if (user.updated_at) {
-    user.updated_at = item.updated_at.toTemporalInstant().toLocaleString('da-DK')
-  } else {
-    user.updated_at = ''
-  }
+  user.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK',dateTimeFormatDaDk)
+  user.updated_at = item.updated_at ? item.updated_at.toTemporalInstant().toLocaleString('da-DK',dateTimeFormatDaDk) : ''
+
   return user
 }
 

@@ -2,6 +2,7 @@ const mongoCon = require('../../dbs')
 const findes = require('../../lib/authorExists')
 const msg = require('../../lib/messages')
 const authorsRepository = require('../authors')
+const dateTimeDaDk = require('../../lib/dateTimeDaDk')
 
 describe('Test authors model spy callThrough', () => {
 
@@ -10,7 +11,7 @@ describe('Test authors model spy callThrough', () => {
     'firstname': 'Alex',
     'lastname': 'Stockton',
     'mail': 'Stockton@mail.com',
-    'created_at': Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK'),
+    'created_at': dateTimeDaDk.formatPlainDateTime(process.env.CREATED_AT),
   }
 
   const katrine = {

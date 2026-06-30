@@ -3,15 +3,13 @@ const { getNextId } = require('../lib/getNextId')
 const findes = require('../lib/authorExists')
 const msg = require('../lib/messages')
 const authorsCollection = 'authors'
+const { dateTimeFormatDaDk } = require('../lib/dateTimeDaDk')
+
 
 function formatAuthor (item) {
   const author = { ...item }
-  author.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK')
-  if (item.updated_at) {
-    author.updated_at = item.updated_at.toTemporalInstant().toLocaleString('da-DK')
-  } else {
-    author.updated_at = ''
-  }
+  author.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK', dateTimeFormatDaDk)
+  author.updated_at = item.updated_at ? item.updated_at.toTemporalInstant().toLocaleString('da-DK', dateTimeFormatDaDk) : ''
   return author
 }
 
@@ -51,6 +49,7 @@ module.exports = {
 
       for (const author of cursor) {
         author.hasBooks = author.bookswritten.length > 0
+        delete author.bookswritten
         const formatedAuthor = { ...formatAuthor(author) }
         authors.push(formatedAuthor)
       }
@@ -67,6 +66,7 @@ module.exports = {
       if (author) {
         const hasBooksWritten = await findes.hasBooksWritten(author_id)
         author.hasBooks = hasBooksWritten
+        delete author.bookswritten
         const formatedAuthor = formatAuthor(author)
         return { data: formatedAuthor }
       } else {

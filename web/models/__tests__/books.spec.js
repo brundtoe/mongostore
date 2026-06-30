@@ -3,6 +3,7 @@ const findesBook = require('../../lib/bookExists')
 const findesAuthor = require('../../lib/authorExists')
 const msg = require('../../lib/messages')
 const booksRepository = require('../books')
+const {dateTimeFormatDaDk} = require('../../lib/dateTimeDaDk')
 
 describe('Test books model spy callThrough', () => {
 
@@ -33,7 +34,7 @@ describe('Test books model spy callThrough', () => {
 
   it('Should find a known book', async () => {
     const book = Object.assign({}, wordBasic)
-    book.created_at = Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK')
+    book.created_at = Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK',dateTimeFormatDaDk)
     const actual = await booksRepository.findById(book.id)
     const bookFound = Object.assign({}, actual.data)
     expect(bookFound).toMatchObject(book)
@@ -41,7 +42,7 @@ describe('Test books model spy callThrough', () => {
 
   it('Should spyOn and find a known book', async () => {
     const book = Object.assign({}, wordBasic)
-    book.created_at = Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK')
+    book.created_at = Temporal.PlainDateTime.from(process.env.CREATED_AT).toLocaleString('da-DK',dateTimeFormatDaDk)
     jest.spyOn(mongoCon,'getConnection')
     const actual = await booksRepository.findById(book.id)
     const bookFound = Object.assign({}, actual.data)
