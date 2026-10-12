@@ -13,5 +13,8 @@ module.exports = {
     return process.env.KVM_URI
   },
   dbName: "bookstore-mysql",
+  authMechanism: "SCRAM-SHA-256",
+  authSource: "bookstore-mysql",
+
 }
 

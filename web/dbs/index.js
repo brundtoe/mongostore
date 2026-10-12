@@ -1,6 +1,9 @@
 const MongoClient = require('mongodb').MongoClient
 const dbConfig = require('../db.config.js')
-const options = {}
+const options = {
+  authMechanism: dbConfig.authMechanism,
+  authSource: dbConfig.authSource
+}
 const uri = dbConfig.dbUrl()
 let db
 

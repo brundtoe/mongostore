@@ -23,12 +23,18 @@ services:
   mongodb:
     image: mongo:jb
     container_name: bookstore
+    command: ["--config", "/etc/mongo/mongod.conf"]
     volumes:
+      - ./mongod.conf:/etc/mongo/mongod.conf:ro
       - mongodata:/data/db
       - ${DEVOPS_MONGODB}:/docker-entrypoint-initdb.d
       - ${MONGODB_DOWNLOADS}:${DOWNLOAD_PATH}
     environment:
       DOWNLOAD_PATH: ${DOWNLOAD_PATH}
+      OLIVIA_PASSWORD: ${OLIVIA_PASSWORD}
+      ATHLON38_PASSWORD: ${ATHLON38_PASSWORD}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
     networks:
       default:
         ipv4_address: ${DB_ADDRESS}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 12. oktober 2026
+
+- Implementeret MongoDB authentication til databasen
+
 ## 30. juni 2026
 
 - Nyt modul lib/dateTimeDaDk til formatering med locale string og foranstillede nuller.

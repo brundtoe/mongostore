@@ -6,7 +6,11 @@ declare  dato
 dato=$(date +"%Y-%m-%d")
 readonly dato
 
-mongodump --db=bookstore-mysql --archive="${DOWNLOAD_PATH}"/bookstore-mysql-"${dato}"-archive
+mongodump --db=bookstore-mysql \
+--archive="${DOWNLOAD_PATH}"/bookstore-mysql-"${dato}"-archive \
+--username=olivia --password=laila-73-glf \
+--authenticationMechanism SCRAM-SHA-256 \
+--authenticationDatabase=admin
 
 if [[ $? ]]; then
   echo alt er eksporteret - rename og flyt til devops/data/mongodb/docker
