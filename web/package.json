@@ -2,6 +2,7 @@
   "name": "mongostore",
   "version": "0.0.0",
   "private": true,
+  "type": "commonjs",
   "scripts": {
     "start": "node --watch --harmony-temporal bin/www",
     "test": "jest --runInBand --forceExit"
