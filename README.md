@@ -16,6 +16,16 @@ Databasen kan være en lokal instans eller en MongoDB Atlas cloud instans.
 
 Der er implementeret et REST API til databasen **bookstore-mysql**
 
+## environment
+
+filer
+- mongostore/.env - docker environment variables
+- web/.env - applikationens environment variable
+
+mappen secrets
+- indeholder password for user athlon38 og user olivia (root user) 
+- anvendes i bash script mongodb backup og restore
+
 ## Databasen 
 
 Ved anvendelse på kvm instanser skal **.env** opdateres til at pege på instansen med databasen

@@ -4,6 +4,8 @@
 
 - Implementeret MongoDB authentication til databasen
 - Fjernet config options fra MongoDB uri i web/.env
+- Tilføjelse af secrets til mongodb backup og restore.
+
 ## 30. juni 2026
 
 - Nyt modul lib/dateTimeDaDk til formatering med locale string og foranstillede nuller.
