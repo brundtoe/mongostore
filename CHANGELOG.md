@@ -1,5 +1,10 @@
 # Changelog
 
+## 7. november 2026
+
+- Npm update
+- Opdatering af mongodb fra 7.2 til 7.8 gav en fejl under test af applikationen med Jest. Database connection hang. [Se beskrivelsen af løsningen i](./README-test-fejl.md)
+
 ## 12. oktober 2026
 
 - Implementeret MongoDB authentication til databasen
