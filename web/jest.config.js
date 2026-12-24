@@ -6,6 +6,7 @@ const config = {
   testPathIgnorePatterns: ['/node_modules/', '/tests/integration'],
   setupFilesAfterEnv: ["jest-extended/all"]
 }
-require('dotenv').config()
+const { loadEnvFile } = require('node:process')
+loadEnvFile()
 
 module.exports = config

@@ -17,6 +17,13 @@
             </list>
           </settings>
         </remote-mappings>
+        <remote-mappings server-id="NodeJS@sshConfig://jackie@valdemar:22 agent">
+          <settings>
+            <list>
+              <mapping local-root="$PROJECT_DIR$/web" remote-root="/var/www/html/mongostore/web" />
+            </list>
+          </settings>
+        </remote-mappings>
       </list>
     </list>
   </component>

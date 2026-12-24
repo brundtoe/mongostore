@@ -1,6 +1,6 @@
 const express = require('express');
-const dotenv = require('dotenv')
-dotenv.config()
+const { loadEnvFile } = require('node:process')
+loadEnvFile()
 const cors = require('cors')
 const path = require('path');
 const cookieParser = require('cookie-parser');

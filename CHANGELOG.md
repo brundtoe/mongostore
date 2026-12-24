@@ -4,6 +4,8 @@
 
 MongoDB >= 7.8 loads 'os' via dynamic import(), which fails inside Jest's vm sandbox and results in an empty client metadata document (server error code 183).
 
+Udskiftet dotenv med node:procces loadEnvFile()
+
 ## 7. november 2026
 
 - Npm update
