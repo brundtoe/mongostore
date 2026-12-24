@@ -1,5 +1,9 @@
 # Changelog
 
+## 24. december 2026
+
+MongoDB >= 7.8 loads 'os' via dynamic import(), which fails inside Jest's vm sandbox and results in an empty client metadata document (server error code 183).
+
 ## 7. november 2026
 
 - Npm update
