@@ -1,4 +1,5 @@
 const authors = require('../../models/authors')
+const res = require('express/lib/response')
 
 module.exports = {
   async index (req, res, next) {
@@ -21,6 +22,18 @@ module.exports = {
       res.status(status).json(data)
     } catch (err) {
       next(err)
+    }
+  },
+
+  async booksWritten(req,res,next) {
+    const author_id = parseInt(req.params.author_id)
+    try {
+      const data = await authors.booksWritten(author_id)
+      const status = data['data'] ? 200 : 404
+      res.status(status).json(data)
+    } catch (err) {
+      console.log(err)
+      next
     }
   },
 

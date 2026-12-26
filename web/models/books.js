@@ -4,16 +4,8 @@ const findesAuthor = require('../lib/authorExists')
 const findesBook = require('../lib/bookExists')
 const msg = require('../lib/messages')
 const booksCollection = 'books'
-const { dateTimeFormatDaDk } = require('../lib/dateTimeDaDk')
+const { formatBook } = require('../lib/formatBook')
 
-function formatBook (item) {
-  // uden denne spread copy fejler det efterfølgende
-  const book = { ...item }
-  book.published = item.published.toTemporalInstant().toZonedDateTimeISO('Europe/Copenhagen').toPlainDate().toString()
-  book.created_at = item.created_at.toTemporalInstant().toLocaleString('da-DK', dateTimeFormatDaDk)
-  book.updated_at = item.updatged ? item.updated_at.toTemporalInstant().toLocaleString('da-DK',dateTimeFormatDaDk) : ''
-  return book
-}
 
 module.exports = {
   async findAll () {

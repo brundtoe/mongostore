@@ -3,7 +3,9 @@ const { getNextId } = require('../lib/getNextId')
 const findes = require('../lib/authorExists')
 const msg = require('../lib/messages')
 const authorsCollection = 'authors'
+const booksCollection = 'books'
 const { dateTimeFormatDaDk } = require('../lib/dateTimeDaDk')
+const { formatBookWritten } = require('../lib/formatBook')
 
 
 function formatAuthor (item) {
@@ -72,6 +74,25 @@ module.exports = {
       } else {
         return msg.record_not_found(author_id, 'Author')
       }
+    } catch (err) {
+      return msg.action_failed(err.message)
+    }
+  },
+
+  async booksWritten(author_id) {
+
+    if (! await findes.authorExists(author_id)) return msg.record_not_found(author_id, 'Author')
+    const actual = await this.findById(author_id)
+    const author = actual.data
+    try {
+      let db = await mongoCon.getConnection()
+      const cursor = db.collection(booksCollection).find({ author_id: author_id })
+      const booksWritten = []
+      for await (const book of cursor) {
+        booksWritten.push(formatBookWritten(book))
+      }
+      author.bookswritten = booksWritten
+      return {data: author}
     } catch (err) {
       return msg.action_failed(err.message)
     }

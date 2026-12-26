@@ -8,6 +8,9 @@ router.route('/')
   .post(validate.post, authorsController.save)
   .put(validate.put, authorsController.update)
 
+router.route('/:author_id/books')
+  .get(authorsController.booksWritten)
+
 router.route('/:id')
   .get(validate.show, authorsController.show)
   .delete(validate.delete, authorsController.delete)

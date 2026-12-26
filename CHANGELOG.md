@@ -1,5 +1,9 @@
 # Changelog
 
+## 26. december 2026
+
+Tilføjet route og action til visning af books written for en author
+
 ## 24. december 2026
 
 MongoDB >= 7.8 loads 'os' via dynamic import(), which fails inside Jest's vm sandbox and results in an empty client metadata document (server error code 183).
