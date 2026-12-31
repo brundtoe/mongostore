@@ -1,0 +1,46 @@
+.user-form {
+    border: 0;
+    padding: 0;
+    margin: 1rem;
+}
+
+fieldset {
+    padding: 1rem;
+    margin: 1rem;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.field.full {
+    grid-column: 1 / -1; /* Span all columns */
+}
+
+.field-btn-group {
+    margin: 1rem;
+    display: flex;
+    gap: 1rem;
+}
+
+label {
+    font-weight: 500;
+}
+
+input, select {
+    padding: 0.4em 0.6em;
+    font: inherit;
+}
+
+input:disabled {
+    border: none;
+}
+
+input:read-only {
+    border: none;
+}
